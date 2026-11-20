@@ -17,6 +17,7 @@ export default function Home() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [maxSize, setMaxSize] = useState(0);
+  const [selectedOwners, setSelectedOwners] = useState<string[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,7 +43,16 @@ export default function Home() {
     () => Math.max(0, ...games.map((g) => g.sizeGB)),
     [games]
   );
+  const owners = useMemo(
+    () => Array.from(new Set(games.map((g) => g.owner))).sort(),
+    [games]
+  );
 
+  const handleToggleOwner = (owner: string) => {
+    setSelectedOwners((prev) =>
+      prev.includes(owner) ? prev.filter((o) => o !== owner) : [...prev, owner]
+    );
+  };
 
   const filteredGames = useMemo(() => {
     return games.filter((game) => {
@@ -50,9 +60,12 @@ export default function Home() {
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
       const matchesSize = game.sizeGB <= maxSize;
-      return matchesSearch && matchesSize;
+      // No owner checked = show every owner
+      const matchesOwner =
+        selectedOwners.length === 0 || selectedOwners.includes(game.owner);
+      return matchesSearch && matchesSize && matchesOwner;
     });
-  }, [searchQuery, maxSize]);
+  }, [games, searchQuery, maxSize, selectedOwners]);
 
   const handleAddGame = async (gameData: {
     title: string;
@@ -85,6 +98,9 @@ export default function Home() {
         maxSize={maxSize}
         onMaxSizeChange={setMaxSize}
         sizeLimit={sizeLimit}
+        owners={owners}
+        selectedOwners={selectedOwners}
+        onToggleOwner={handleToggleOwner}
         games={filteredGames}
       />
 

@@ -6,6 +6,9 @@ interface SidePanelProps {
   maxSize: number;
   onMaxSizeChange: (value: number) => void;
   sizeLimit: number;
+  owners: string[];
+  selectedOwners: string[];
+  onToggleOwner: (owner: string) => void;
   games: Game[];
 }
 
@@ -15,6 +18,9 @@ export default function SidePanel({
   maxSize,
   onMaxSizeChange,
   sizeLimit,
+  owners,
+  selectedOwners,
+  onToggleOwner,
   games,
 }: SidePanelProps) {
   return (
@@ -53,6 +59,31 @@ export default function SidePanel({
           <span>{sizeLimit} GB</span>
         </div>
       </div>
+
+      {/* Owner Filter */}
+      {owners.length > 0 && (
+        <div className="mb-6">
+          <span className="block text-[#8f98a0] text-xs uppercase tracking-wide mb-2">
+            Owner
+          </span>
+          <div className="flex flex-col gap-2">
+            {owners.map((owner) => (
+              <label
+                key={owner}
+                className="flex items-center gap-2 text-[#8f98a0] text-sm cursor-pointer hover:text-white"
+              >
+                <input
+                  type="checkbox"
+                  checked={selectedOwners.includes(owner)}
+                  onChange={() => onToggleOwner(owner)}
+                  className="accent-[#66c0f4] w-4 h-4 cursor-pointer"
+                />
+                <span className="truncate">{owner}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
 
       <hr className="hidden md:block border-[#2a3f5f]" />
 
