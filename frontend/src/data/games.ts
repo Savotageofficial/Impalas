@@ -1,4 +1,5 @@
 export interface Game {
+  id?: string | number;
   steam_url: string;
   title: string;
   image: string;
