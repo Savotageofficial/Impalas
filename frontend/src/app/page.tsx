@@ -66,6 +66,8 @@ export default function Home() {
       return matchesSearch && matchesSize && matchesOwner;
     });
   }, [games, searchQuery, maxSize, selectedOwners]);
+
+  filteredGames.sort((a, b) => a.title.localeCompare(b.title));
   
 
   const handleAddGame = async (gameData: {
