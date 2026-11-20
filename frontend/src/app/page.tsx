@@ -18,6 +18,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [maxSize, setMaxSize] = useState(0);
   const [selectedOwners, setSelectedOwners] = useState<string[]>([]);
+  const [sortOption, setSortOption] = useState<"alphabetical" | "size-desc" | "size-asc">("alphabetical");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -65,8 +66,16 @@ export default function Home() {
           selectedOwners.length === 0 || selectedOwners.includes(game.owner);
         return matchesSearch && matchesSize && matchesOwner;
       })
-      .sort((a, b) => a.title.localeCompare(b.title));
-  }, [games, searchQuery, maxSize, selectedOwners]);
+      .sort((a, b) => {
+        if (sortOption === "size-desc") {
+          return b.sizeGB - a.sizeGB || a.title.localeCompare(b.title);
+        }
+        if (sortOption === "size-asc") {
+          return a.sizeGB - b.sizeGB || a.title.localeCompare(b.title);
+        }
+        return a.title.localeCompare(b.title);
+      });
+  }, [games, searchQuery, maxSize, selectedOwners, sortOption]);
 
   // One sidebar entry per game title, while the main grid keeps every owner record.
   const uniqueSidebarGames = useMemo(() => {
@@ -126,7 +135,19 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 p-4 md:p-6">
-        <h1 className="text-white text-xl font-semibold mb-1">Steam Library</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
+          <h1 className="text-white text-xl font-semibold">Steam Library</h1>
+          <select
+            value={sortOption}
+            onChange={(e) => setSortOption(e.target.value as "alphabetical" | "size-desc" | "size-asc")}
+            aria-label="Sort games"
+            className="bg-[#1b2838] border border-[#2a3f5f] text-white text-sm rounded-md px-3 py-2 focus:outline-none focus:border-[#66c0f4]"
+          >
+            <option value="alphabetical">Sort: A–Z</option>
+            <option value="size-desc">Sort: Largest first</option>
+            <option value="size-asc">Sort: Smallest first</option>
+          </select>
+        </div>
         <p className="text-[#8f98a0] text-sm mb-6">
           {filteredGames.length} game{filteredGames.length !== 1 ? "s" : ""} found
         </p>
