@@ -1,0 +1,141 @@
+"use client";
+
+import {useState, useMemo, useEffect} from "react";
+import { Game } from "@/data/games";
+import GameCard from "@/components/GameCard";
+import SidePanel from "@/components/SidePanel";
+import AddGameModal from "@/components/AddGameModal";
+
+
+const API_URL = "https://impalas-api-seven.vercel.app/";
+
+export default function Home() {
+  const [games, setGames] = useState<Game[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [maxSize, setMaxSize] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(`${API_URL}/games`, { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data: Game[]) => {
+        setGames(data);
+        setMaxSize(Math.max(0, ...data.map((g) => g.sizeGB)));
+      })
+      .catch((err) => {
+        if (err.name !== "AbortError") setError(err.message);
+      })
+      .finally(() => setLoading(false));
+
+    return () => controller.abort();
+  }, []);
+
+  const sizeLimit = useMemo(
+    () => Math.max(0, ...games.map((g) => g.sizeGB)),
+    [games]
+  );
+
+
+  const filteredGames = useMemo(() => {
+    return games.filter((game) => {
+      const matchesSearch = game.title
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase());
+      const matchesSize = game.sizeGB <= maxSize;
+      return matchesSearch && matchesSize;
+    });
+  }, [searchQuery, maxSize]);
+
+  const handleAddGame = async (gameData: {
+    title: string;
+    image: string;
+    owner: string;
+    sizeGB: number;
+  }) => {
+    const response = await fetch(`${API_URL}/games`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(gameData),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to add game: HTTP ${response.status}`);
+    }
+
+    // Force refresh the page to load the new game
+    window.location.reload();
+  };
+
+  return (
+    <div className="flex min-h-screen bg-[#171a21]">
+      {/* Side Panel - Left */}
+      <SidePanel
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        maxSize={maxSize}
+        onMaxSizeChange={setMaxSize}
+        sizeLimit={sizeLimit}
+        games={filteredGames}
+      />
+
+      {/* Main Content */}
+      <main className="flex-1 p-6">
+        <h1 className="text-white text-xl font-semibold mb-1">Steam Library</h1>
+        <p className="text-[#8f98a0] text-sm mb-6">
+          {filteredGames.length} game{filteredGames.length !== 1 ? "s" : ""} found
+        </p>
+
+        {filteredGames.length === 0 ? (
+          <div className="text-[#4f5b66] text-sm mt-20 text-center">
+            No games match your filters.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {filteredGames.map((game) => (
+              <GameCard key={game.id} game={game} />
+            ))}
+          </div>
+        )}
+      </main>
+
+      {/* Floating Action Button */}
+      <button
+        onClick={() => setShowAddModal(true)}
+        className="fixed bottom-6 right-6 z-40 w-14 h-14 bg-[#66c0f4] hover:bg-[#5ab0e0] text-[#171a21] rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#66c0f4] focus:ring-offset-2 focus:ring-offset-[#171a21]"
+        aria-label="Add new game"
+      >
+        <svg
+          className="w-8 h-8"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 4v16m8-8H4"
+          />
+        </svg>
+      </button>
+
+      {/* Add Game Modal */}
+      <AddGameModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        onSubmit={handleAddGame}
+      />
+    </div>
+  );
+}
