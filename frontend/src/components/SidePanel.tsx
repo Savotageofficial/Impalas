@@ -91,7 +91,7 @@ export default function SidePanel({
       <ul className="hidden md:flex mt-4 flex-col gap-0.5">
         {games.map((game) => (
           <li
-            key={game.id}
+            key={game.steam_url}
             className="flex items-center gap-2 px-2 py-1.5 text-[#8f98a0] text-sm border-b border-[#2a3f5f] hover:bg-[#2a3f5f] hover:text-white cursor-default"
           >
             <img

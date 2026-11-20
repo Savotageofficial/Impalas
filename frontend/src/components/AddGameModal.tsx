@@ -15,6 +15,7 @@ interface AddGameModalProps {
     image: string;
     owner: string;
     sizeGB: number;
+    steam_url: string;
   }) => Promise<void>;
 }
 
@@ -127,6 +128,7 @@ export default function AddGameModal({
         image: imageUrl,
         owner: owner.trim(),
         sizeGB: Number(sizeGB),
+        steam_url: `https://store.steampowered.com/app/${selectedGame.id}`,
       });
       onClose();
       // Reset form
