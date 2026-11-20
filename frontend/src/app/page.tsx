@@ -7,7 +7,7 @@ import SidePanel from "@/components/SidePanel";
 import AddGameModal from "@/components/AddGameModal";
 
 
-const API_URL = "https://impalas-api-seven.vercel.app/";
+const API_URL = "https://impalas-api-seven.vercel.app";
 
 export default function Home() {
   const [games, setGames] = useState<Game[]>([]);
