@@ -10,6 +10,7 @@ interface SidePanelProps {
   selectedOwners: string[];
   onToggleOwner: (owner: string) => void;
   games: Game[];
+  onGameSelect: (title: string) => void;
 }
 
 export default function SidePanel({
@@ -22,6 +23,7 @@ export default function SidePanel({
   selectedOwners,
   onToggleOwner,
   games,
+  onGameSelect,
 }: SidePanelProps) {
   return (
     <aside className="w-full md:w-72 shrink-0 bg-[#1b2838] border-b md:border-b-0 md:border-r border-[#2a3f5f] p-5 md:h-screen md:sticky md:top-0 md:overflow-y-auto">
@@ -91,14 +93,13 @@ export default function SidePanel({
       <ul className="hidden md:flex mt-4 flex-col gap-0.5">
         {games.map((game) => (
           <li
-            key={game.steam_url}
+            key={game.id}
             className="border-b border-[#2a3f5f] hover:bg-[#2a3f5f]"
           >
-            <a
-              href={game.steam_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-2 py-1.5 text-[#8f98a0] text-sm hover:text-white cursor-pointer"
+            <button
+              type="button"
+              onClick={() => onGameSelect(game.title)}
+              className="w-full flex items-center gap-2 px-2 py-1.5 text-left text-[#8f98a0] text-sm hover:text-white cursor-pointer"
             >
               <img
                 src={game.image}
@@ -106,7 +107,7 @@ export default function SidePanel({
                 className="w-8 h-3.5 object-cover shrink-0"
               />
               <span className="truncate">{game.title}</span>
-            </a>
+            </button>
           </li>
         ))}
       </ul>
