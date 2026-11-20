@@ -55,19 +55,29 @@ export default function Home() {
   };
 
   const filteredGames = useMemo(() => {
-    return games.filter((game) => {
-      const matchesSearch = game.title
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
-      const matchesSize = game.sizeGB <= maxSize;
-      // No owner checked = show every owner
-      const matchesOwner =
-        selectedOwners.length === 0 || selectedOwners.includes(game.owner);
-      return matchesSearch && matchesSize && matchesOwner;
-    });
+    const seenSteamUrls = new Set<string>();
+
+    return games
+      .filter((game) => {
+        // Treat repeated API records for the same Steam game as one entry.
+        const steamUrl = game.steam_url?.trim().toLowerCase();
+        const identity = steamUrl || String(game.id);
+
+        if (seenSteamUrls.has(identity)) return false;
+        seenSteamUrls.add(identity);
+
+        const matchesSearch = game.title
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase());
+        const matchesSize = game.sizeGB <= maxSize;
+        const matchesOwner =
+          selectedOwners.length === 0 || selectedOwners.includes(game.owner);
+
+        return matchesSearch && matchesSize && matchesOwner;
+      })
+      .sort((a, b) => a.title.localeCompare(b.title));
   }, [games, searchQuery, maxSize, selectedOwners]);
 
-  filteredGames.sort((a, b) => a.title.localeCompare(b.title));
   
 
   const handleAddGame = async (gameData: {
