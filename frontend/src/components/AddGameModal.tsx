@@ -188,7 +188,7 @@ export default function AddGameModal({
                 onChange={(e) => setTitle(e.target.value)}
                 onFocus={() => !isSelectingGame.current && title.length >= 2 && setShowDropdown(true)}
                 placeholder="Search for a game on Steam..."
-                className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4] rounded"
+                className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-base md:text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4] rounded"
                 autoComplete="off"
                 aria-autocomplete="list"
                 aria-controls="game-search-results"
@@ -236,7 +236,7 @@ export default function AddGameModal({
               value={owner}
               onChange={(e) => setOwner(e.target.value)}
               placeholder="Enter owner name"
-              className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4] rounded"
+              className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-base md:text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4] rounded"
             />
           </div>
 
@@ -255,7 +255,7 @@ export default function AddGameModal({
               onChange={(e) => setSizeGB(e.target.value)}
               placeholder="Enter size in GB"
               min="1"
-              className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4] rounded"
+              className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-base md:text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4] rounded"
             />
           </div>
 

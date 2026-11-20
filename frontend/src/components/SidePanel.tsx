@@ -18,7 +18,7 @@ export default function SidePanel({
   games,
 }: SidePanelProps) {
   return (
-    <aside className="w-72 shrink-0 bg-[#1b2838] border-r border-[#2a3f5f] p-5 h-screen sticky top-0 overflow-y-auto">
+    <aside className="w-full md:w-72 shrink-0 bg-[#1b2838] border-b md:border-b-0 md:border-r border-[#2a3f5f] p-5 md:h-screen md:sticky md:top-0 md:overflow-y-auto">
       <h2 className="text-white text-base font-semibold mb-5">Filters</h2>
 
       {/* Search */}
@@ -31,7 +31,7 @@ export default function SidePanel({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Search games..."
-          className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4]"
+          className="w-full bg-[#141d26] border border-[#2a3f5f] text-white text-base md:text-sm px-3 py-2 placeholder-[#4f5b66] focus:outline-none focus:border-[#66c0f4]"
         />
       </div>
 
@@ -54,10 +54,10 @@ export default function SidePanel({
         </div>
       </div>
 
-      <hr className="border-[#2a3f5f]" />
+      <hr className="hidden md:block border-[#2a3f5f]" />
 
-      {/* Game List */}
-      <ul className="mt-4 flex flex-col gap-0.5">
+      {/* Game List (desktop only; on phones the grid already shows these) */}
+      <ul className="hidden md:flex mt-4 flex-col gap-0.5">
         {games.map((game) => (
           <li
             key={game.id}

@@ -77,7 +77,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#171a21]">
+    <div className="flex flex-col md:flex-row min-h-screen bg-[#171a21]">
       {/* Side Panel - Left */}
       <SidePanel
         searchQuery={searchQuery}
@@ -89,7 +89,7 @@ export default function Home() {
       />
 
       {/* Main Content */}
-      <main className="flex-1 p-6">
+      <main className="flex-1 min-w-0 p-4 md:p-6">
         <h1 className="text-white text-xl font-semibold mb-1">Steam Library</h1>
         <p className="text-[#8f98a0] text-sm mb-6">
           {filteredGames.length} game{filteredGames.length !== 1 ? "s" : ""} found
