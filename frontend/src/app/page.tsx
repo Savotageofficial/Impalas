@@ -55,30 +55,35 @@ export default function Home() {
   };
 
   const filteredGames = useMemo(() => {
-    const seenSteamUrls = new Set<string>();
-
     return games
       .filter((game) => {
-        // Treat repeated API records for the same Steam game as one entry.
-        const steamUrl = game.steam_url?.trim().toLowerCase();
-        const identity = steamUrl || String(game.id);
-
-        if (seenSteamUrls.has(identity)) return false;
-        seenSteamUrls.add(identity);
-
         const matchesSearch = game.title
           .toLowerCase()
           .includes(searchQuery.toLowerCase());
         const matchesSize = game.sizeGB <= maxSize;
         const matchesOwner =
           selectedOwners.length === 0 || selectedOwners.includes(game.owner);
-
         return matchesSearch && matchesSize && matchesOwner;
       })
       .sort((a, b) => a.title.localeCompare(b.title));
   }, [games, searchQuery, maxSize, selectedOwners]);
 
-  
+  // One sidebar entry per game title, while the main grid keeps every owner record.
+  const uniqueSidebarGames = useMemo(() => {
+    const uniqueGames = new Map<string, Game>();
+
+    for (const game of games) {
+      const titleKey = game.title.trim().toLocaleLowerCase();
+      if (!uniqueGames.has(titleKey)) {
+        uniqueGames.set(titleKey, game);
+      }
+    }
+
+    return Array.from(uniqueGames.values()).sort((a, b) =>
+      a.title.localeCompare(b.title)
+    );
+  }, [games]);
+
 
   const handleAddGame = async (gameData: {
     title: string;
@@ -115,7 +120,8 @@ export default function Home() {
         owners={owners}
         selectedOwners={selectedOwners}
         onToggleOwner={handleToggleOwner}
-        games={filteredGames}
+        games={uniqueSidebarGames}
+        onGameSelect={setSearchQuery}
       />
 
       {/* Main Content */}
