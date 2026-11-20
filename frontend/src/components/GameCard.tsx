@@ -13,10 +13,6 @@ export default function GameCard({ game }: GameCardProps) {
   const [error, setError] = useState("");
 
   const handleDelete = async () => {
-    if (game.id === undefined || game.id === null || game.id === "") {
-      setError("This game does not have an ID, so it cannot be deleted.");
-      return;
-    }
 
     setIsDeleting(true);
     setError("");
