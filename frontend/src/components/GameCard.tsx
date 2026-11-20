@@ -12,7 +12,11 @@ export default function GameCard({ game }: GameCardProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
 
-  const handleDelete = async () => {
+ const handleDelete = async () => {
+    const password = window.prompt("Enter the deletion password:");
+
+    // Cancel deletion if the user cancels or leaves it empty.
+    if (!password) return;
 
     setIsDeleting(true);
     setError("");
@@ -20,15 +24,23 @@ export default function GameCard({ game }: GameCardProps) {
     try {
       const response = await fetch(
         `https://impalas-api-seven.vercel.app/games/${encodeURIComponent(String(game.id))}`,
-        { method: "DELETE" }
+        {
+          method: "DELETE",
+          headers: {
+            password: password
+          }
+        }
       );
 
       if (!response.ok) {
         const message = await response.text();
-        throw new Error(message || `Delete failed (HTTP ${response.status})`);
+        throw new Error(
+          response.status === 403
+            ? "Incorrect deletion password."
+            : message || `Delete failed (HTTP ${response.status})`
+        );
       }
 
-      // Reload the list from the API after the deletion succeeds.
       window.location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete game.");
