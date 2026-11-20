@@ -67,6 +67,8 @@ export default function Home() {
     });
   }, [games, searchQuery, maxSize, selectedOwners]);
 
+  console.log("Filtered Games:", filteredGames); // Debugging line
+
   const handleAddGame = async (gameData: {
     title: string;
     image: string;
