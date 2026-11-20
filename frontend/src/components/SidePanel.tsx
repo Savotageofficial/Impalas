@@ -92,14 +92,21 @@ export default function SidePanel({
         {games.map((game) => (
           <li
             key={game.steam_url}
-            className="flex items-center gap-2 px-2 py-1.5 text-[#8f98a0] text-sm border-b border-[#2a3f5f] hover:bg-[#2a3f5f] hover:text-white cursor-default"
+            className="border-b border-[#2a3f5f] hover:bg-[#2a3f5f]"
           >
-            <img
-              src={game.image}
-              alt={game.title}
-              className="w-8 h-3.5 object-cover shrink-0"
-            />
-            <span className="truncate">{game.title}</span>
+            <a
+              href={game.steam_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-2 py-1.5 text-[#8f98a0] text-sm hover:text-white cursor-pointer"
+            >
+              <img
+                src={game.image}
+                alt={game.title}
+                className="w-8 h-3.5 object-cover shrink-0"
+              />
+              <span className="truncate">{game.title}</span>
+            </a>
           </li>
         ))}
       </ul>
