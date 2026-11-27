@@ -22,7 +22,7 @@ async function responseError(response: Response): Promise<string> {
     const parsed = JSON.parse(body);
     if (typeof parsed.detail === "string") return parsed.detail;
     if (Array.isArray(parsed.detail)) {
-      return parsed.detail.map((item) => item.msg || JSON.stringify(item)).join(", ");
+      return parsed.detail.map((item: { msg?: string; [key: string]: unknown }) => item.msg || JSON.stringify(item)).join(", ");
     }
     return parsed.message || body;
   } catch {
