@@ -14,7 +14,6 @@ interface AdminSession {
 }
 
 type SortOption = "az" | "large" | "small";
-type VisibilityFilter = "all" | "visible";
 
 async function responseError(response: Response): Promise<string> {
   const body = await response.text();
@@ -45,7 +44,6 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [maxSize, setMaxSize] = useState(0);
   const [sort, setSort] = useState<SortOption>("az");
-  const [filter, setFilter] = useState<VisibilityFilter>("all");
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -72,7 +70,7 @@ export default function AdminPage() {
     setSessionReady(true);
   }, []);
 
-  const loadGames = useCallback(async (accessToken: string) => {
+  const loadGames = useCallback(async () => {
     setIsLoadingGames(true);
     setGamesError("");
     try {
@@ -89,7 +87,7 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (session) loadGames(session.access_token);
+    if (session) loadGames();
   }, [session, loadGames]);
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
@@ -359,22 +357,7 @@ export default function AdminPage() {
           </div>
 
           <div className="border-y border-[#263445] py-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setFilter("all")}
-                aria-pressed={filter === "all"}
-                className={`min-h-10 px-4 rounded text-sm font-semibold border ${filter === "all" ? "bg-[#66c0f4] border-[#66c0f4] text-[#0e141b]" : "border-[#3d5a78] text-[#c7d5e0]"}`}
-              >
-                All · {games.length}
-              </button>
-              <button
-                onClick={() => setFilter("visible")}
-                aria-pressed={filter === "visible"}
-                className={`min-h-10 px-4 rounded text-sm font-semibold border ${filter === "visible" ? "bg-[#66c0f4] border-[#66c0f4] text-[#0e141b]" : "border-[#3d5a78] text-[#c7d5e0]"}`}
-              >
-                Public · {games.length}
-              </button>
-            </div>
+            <span className="text-sm font-semibold text-white">Public catalogue · {games.length} games</span>
             <span className="text-sm text-[#9aa8b5]">{filteredGames.length} games found</span>
           </div>
 
