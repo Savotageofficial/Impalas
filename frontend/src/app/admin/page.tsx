@@ -110,14 +110,14 @@ export default function AdminPage() {
         access_token: string;
         refresh_token: string;
         expires_in: number;
-        Admin: { username: string };
+        username: string;
       };
       const nextSession: AdminSession = {
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,
         expires_at: Date.now() + tokens.expires_in * 1000,
         email: email.trim(),
-        username: tokens.Admin.username,
+        username: tokens.username,
       };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
       setSession(nextSession);
