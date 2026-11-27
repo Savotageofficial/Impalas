@@ -9,44 +9,6 @@ interface GameCardProps {
 
 export default function GameCard({ game }: GameCardProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [error, setError] = useState("");
-
- const handleDelete = async () => {
-    const password = window.prompt("Enter the deletion password:");
-
-    // Cancel deletion if the user cancels or leaves it empty.
-    if (!password) return;
-
-    setIsDeleting(true);
-    setError("");
-
-    try {
-      const response = await fetch(
-        `https://impalas-api-seven.vercel.app/games/${encodeURIComponent(String(game.id))}`,
-        {
-          method: "DELETE",
-          headers: {
-            password: password
-          }
-        }
-      );
-
-      if (!response.ok) {
-        const message = await response.text();
-        throw new Error(
-          response.status === 403
-            ? "Incorrect deletion password."
-            : message || `Delete failed (HTTP ${response.status})`
-        );
-      }
-
-      window.location.reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete game.");
-      setIsDeleting(false);
-    }
-  };
 
   return (
     <>
@@ -75,10 +37,10 @@ export default function GameCard({ game }: GameCardProps) {
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-          onClick={() => !isDeleting && setIsOpen(false)}
+          onClick={() => setIsOpen(false)}
           role="dialog"
           aria-modal="true"
-          aria-labelledby="game-details-title"
+          aria-labelledby={`game-details-title-${game.id}`}
         >
           <div
             className="bg-[#1b2838] border border-[#2a3f5f] rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
@@ -86,7 +48,7 @@ export default function GameCard({ game }: GameCardProps) {
           >
             <div className="flex items-center justify-between p-4 border-b border-[#2a3f5f]">
               <h2
-                id="game-details-title"
+                id={`game-details-title-${game.id}`}
                 className="text-white text-lg font-semibold"
               >
                 Game Details
@@ -94,8 +56,7 @@ export default function GameCard({ game }: GameCardProps) {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                disabled={isDeleting}
-                className="text-[#8f98a0] hover:text-white text-2xl leading-none p-1 disabled:opacity-50"
+                className="text-[#8f98a0] hover:text-white text-2xl leading-none p-1"
                 aria-label="Close modal"
               >
                 ×
@@ -108,32 +69,20 @@ export default function GameCard({ game }: GameCardProps) {
                 alt={game.title}
                 className="w-full h-40 object-cover rounded"
               />
-
               <div>
-                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">
-                  Title
-                </p>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Title</p>
                 <p className="text-white text-sm">{game.title}</p>
               </div>
-
               <div>
-                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">
-                  Owner
-                </p>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Owner</p>
                 <p className="text-white text-sm">{game.owner}</p>
               </div>
-
               <div>
-                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">
-                  Size
-                </p>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Size</p>
                 <p className="text-white text-sm">{game.sizeGB} GB</p>
               </div>
-
               <div>
-                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">
-                  Steam URL
-                </p>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Steam URL</p>
                 <a
                   href={game.steam_url}
                   target="_blank"
@@ -143,21 +92,9 @@ export default function GameCard({ game }: GameCardProps) {
                   {game.steam_url}
                 </a>
               </div>
-
-              {error && (
-                <div className="text-[#ff4444] text-sm p-2 bg-[#2a1a1a] border border-[#ff4444]/30 rounded">
-                  {error}
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="w-full bg-[#d94141] hover:bg-[#c73535] disabled:bg-[#5a3030] disabled:cursor-not-allowed text-white font-semibold py-2 px-4 rounded transition-colors"
-              >
-                {isDeleting ? "Deleting..." : "Delete Game"}
-              </button>
+              <p className="text-xs text-[#8f98a0]">
+                Game management actions are available from the admin page.
+              </p>
             </div>
           </div>
         </div>
