@@ -11,6 +11,7 @@ interface AdminSession {
   access_token: string;
   refresh_token: string;
   expires_at: number;
+  email: string;
 }
 
 type SortOption = "az" | "large" | "small";
@@ -50,6 +51,7 @@ export default function AdminPage() {
   const logout = useCallback(() => {
     sessionStorage.removeItem(SESSION_KEY);
     setSession(null);
+    setEmail("");
     setGames([]);
   }, []);
 
@@ -60,6 +62,7 @@ export default function AdminPage() {
         const parsed = JSON.parse(saved) as AdminSession;
         if (parsed.access_token && parsed.expires_at > Date.now()) {
           setSession(parsed);
+          setEmail(parsed.email || "");
         } else {
           sessionStorage.removeItem(SESSION_KEY);
         }
@@ -111,6 +114,7 @@ export default function AdminPage() {
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,
         expires_at: Date.now() + tokens.expires_in * 1000,
+        email: email.trim(),
       };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
       setSession(nextSession);
