@@ -12,6 +12,7 @@ interface AdminSession {
   refresh_token: string;
   expires_at: number;
   email: string;
+  username?: string;
 }
 
 type SortOption = "az" | "large" | "small";
@@ -109,12 +110,14 @@ export default function AdminPage() {
         access_token: string;
         refresh_token: string;
         expires_in: number;
+        username: string;
       };
       const nextSession: AdminSession = {
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token,
         expires_at: Date.now() + tokens.expires_in * 1000,
         email: email.trim(),
+        username: tokens.username,
       };
       sessionStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
       setSession(nextSession);
@@ -282,11 +285,11 @@ export default function AdminPage() {
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right leading-tight">
-            <div className="text-sm font-semibold text-white">{email}</div>
-            <div className="text-xs text-[#9aa8b5]">Administrator</div>
+            <div className="text-sm font-semibold text-white">{session.username || email}</div>
+            <div className="text-xs text-[#9aa8b5]">{email}</div>
           </div>
           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#66c0f4] to-[#2a475e] flex items-center justify-center text-[#0e141b] font-bold border-2 border-[#3d5a78]">
-            {email.charAt(0).toUpperCase() || "A"}
+            {(session.username || email).charAt(0).toUpperCase() || "A"}
           </div>
           <button onClick={logout} className="text-sm text-[#9aa8b5] hover:text-white border border-[#3d5a78] rounded px-3 py-2">
             Sign out
