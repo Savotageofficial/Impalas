@@ -272,6 +272,10 @@ export default function AdminPage() {
     <div className="min-h-screen bg-[#171a21] text-[#c7d5e0]">
       <header className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-8 py-3 bg-[#0e141b] border-b border-[#263445]">
         <div className="flex flex-wrap items-center gap-6">
+          <a href="/" aria-label="Impalas home" className="group flex items-center gap-3">
+            <img src="/impalas-logo.jpg" alt="" width={40} height={40} className="w-10 h-10 rounded-md object-cover ring-1 ring-[#3d5a78]" />
+            <span className="text-xl font-black tracking-tight text-white group-hover:text-[#66c0f4] transition-colors">Impalas</span>
+          </a>
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0e141b] bg-[#66c0f4] px-2 py-1 rounded">
             Admin
           </span>
@@ -303,10 +307,6 @@ export default function AdminPage() {
 
       <div className="flex flex-col lg:flex-row gap-7 px-5 md:px-8 py-7">
         <aside className="w-full lg:w-[260px] shrink-0 bg-[#1b2838] border border-[#263445] rounded-md p-5 h-fit flex flex-col gap-6">
-          <a href="/" aria-label="Impalas home" className="group flex items-center gap-3 pb-5 border-b border-[#263445]">
-            <img src="/impalas-logo.jpg" alt="" width={52} height={52} className="w-[52px] h-[52px] rounded-md object-cover ring-1 ring-[#3d5a78]" />
-            <span className="text-2xl font-black tracking-tight text-white group-hover:text-[#66c0f4] transition-colors">Impalas</span>
-          </a>
           <h2 className="text-xs font-bold uppercase tracking-widest text-[#9aa8b5]">Filters</h2>
           <div>
             <label htmlFor="admin-search" className="block text-sm text-[#c7d5e0] mb-2">Search</label>
