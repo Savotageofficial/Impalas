@@ -209,7 +209,7 @@ export default function AdminPage() {
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0e141b] bg-[#66c0f4] px-2 py-1 rounded">
               Admin
             </span>
-          </div>
+          </a>
           <h1 className="text-2xl font-bold text-white mb-2">Administrator login</h1>
           <p className="text-sm text-[#9aa8b5] mb-7">
             Sign in with your administrator Supabase credentials to manage the game catalogue.
