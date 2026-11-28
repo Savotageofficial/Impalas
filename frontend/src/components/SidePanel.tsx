@@ -28,7 +28,7 @@ export default function SidePanel({
   return (
     <aside className="w-full md:w-72 shrink-0 bg-[#1b2838] border-b md:border-b-0 md:border-r border-[#2a3f5f] p-5 md:h-screen md:sticky md:top-0 md:overflow-y-auto">
       <a href="/" aria-label="Impalas home" className="group flex items-center gap-3 mb-7 pb-5 border-b border-[#2a3f5f] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#66c0f4] rounded">
-        <img src="/impalas-logo.webp" alt="" width={52} height={52} className="w-[52px] h-[52px] rounded-md object-cover ring-1 ring-[#3d5a78] transition-transform group-hover:scale-105" />
+        <img src="/impalas-logo.jpg" alt="" width={52} height={52} className="w-[52px] h-[52px] rounded-md object-cover ring-1 ring-[#3d5a78] transition-transform group-hover:scale-105" />
         <span className="text-2xl font-black tracking-tight text-white group-hover:text-[#66c0f4] transition-colors">Impalas</span>
       </a>
       <h2 className="text-white text-base font-semibold mb-5">Filters</h2>
