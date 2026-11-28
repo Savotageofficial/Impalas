@@ -176,7 +176,7 @@ export default function AdminPage() {
 
   // Always scope the admin catalogue to the currently signed-in admin.
   const ownedGames = useMemo(
-    () => games.filter((game) => Boolean(session?.username) && game.owner === session.username),
+    () => games.filter((game) => game.owner === session?.username),
     [games, session?.username]
   );
 
