@@ -174,16 +174,22 @@ export default function AdminPage() {
     }
   };
 
+  // Always scope the admin catalogue to the currently signed-in admin.
+  const ownedGames = useMemo(
+    () => games.filter((game) => game.owner === session?.username),
+    [games, session?.username]
+  );
+
   const filteredGames = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return games
+    return ownedGames
       .filter((game) => game.title.toLowerCase().includes(query) && game.sizeGB <= maxSize)
       .sort((a, b) => {
         if (sort === "large") return b.sizeGB - a.sizeGB || a.title.localeCompare(b.title);
         if (sort === "small") return a.sizeGB - b.sizeGB || a.title.localeCompare(b.title);
         return a.title.localeCompare(b.title);
       });
-  }, [games, search, maxSize, sort]);
+  }, [ownedGames, search, maxSize, sort]);
 
   if (!sessionReady) {
     return (
@@ -259,7 +265,7 @@ export default function AdminPage() {
     );
   }
 
-  const visibleCount = games.length;
+  const visibleCount = ownedGames.length;
 
   return (
     <div className="min-h-screen bg-[#171a21] text-[#c7d5e0]">
@@ -352,7 +358,7 @@ export default function AdminPage() {
             <div>
               <h1 className="text-3xl font-bold text-white">Game visibility</h1>
               <p className="text-sm text-[#9aa8b5] mt-2">
-                Review and manage the games in the public library.
+                Review and manage the games you own.
               </p>
             </div>
             <button
@@ -364,7 +370,7 @@ export default function AdminPage() {
           </div>
 
           <div className="border-y border-[#263445] py-3 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-white">Public catalogue · {games.length} games</span>
+            <span className="text-sm font-semibold text-white">Your games · {ownedGames.length} games</span>
             <span className="text-sm text-[#9aa8b5]">{filteredGames.length} games found</span>
           </div>
 
@@ -388,7 +394,7 @@ export default function AdminPage() {
             <div className="text-center text-sm text-[#9aa8b5] py-16">Loading catalogue...</div>
           ) : filteredGames.length === 0 ? (
             <div className="text-center text-sm text-[#9aa8b5] bg-[#1b2838] border border-dashed border-[#34495f] rounded-md py-16">
-              No games match your filters.
+              No games belonging to your account match these filters.
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
