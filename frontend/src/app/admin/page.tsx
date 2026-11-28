@@ -393,7 +393,20 @@ export default function AdminPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
               {filteredGames.map((game) => (
-                <article key={game.id} className="bg-[#1b2838] border border-[#263445] rounded-md overflow-hidden flex flex-col">
+                <article
+                  key={game.id}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`Open ${game.title} on Steam`}
+                  onClick={() => window.open(game.steam_url, "_blank", "noopener,noreferrer")}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      window.open(game.steam_url, "_blank", "noopener,noreferrer");
+                    }
+                  }}
+                  className="bg-[#1b2838] border border-[#2a3f5f] rounded-lg overflow-hidden flex flex-col cursor-pointer hover:border-[#66c0f4] transition-colors focus:outline-none focus:ring-2 focus:ring-[#66c0f4]"
+                >
                   <div className="relative h-32 bg-[#101822]">
                     <img src={game.image} alt={game.title} className="w-full h-full object-cover" />
                     <span className="absolute top-2 left-2 text-xs font-semibold bg-[#0e141b]/90 text-[#9bd8a5] px-2 py-1 rounded">
@@ -406,11 +419,12 @@ export default function AdminPage() {
                       <p className="text-xs text-[#9aa8b5] mt-1">{game.sizeGB} GB · Owner: {game.owner}</p>
                     </div>
                     <div className="mt-auto flex items-center justify-between gap-3">
-                      <a href={game.steam_url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#66c0f4] hover:underline">
-                        View on Steam ↗
-                      </a>
+                      
                       <button
-                        onClick={() => handleDeleteGame(game)}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleDeleteGame(game);
+                        }}
                         disabled={deletingId === game.id}
                         className="text-xs font-semibold text-[#ff8585] hover:text-white border border-[#7a3030] hover:bg-[#7a3030] rounded px-3 py-2 disabled:opacity-50"
                       >
