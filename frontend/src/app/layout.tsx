@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Impalas",
   description: "Impalas — your shared game library",
-  icons: { icon: "/impalas-logo.webp" },
+  icons: { icon: "/impalas-logo.jpg" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
