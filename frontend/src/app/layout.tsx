@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Steam Library",
-  description: "Browse and filter your Steam game library",
+  title: "Impalas",
+  description: "Impalas — your shared game library",
+  icons: { icon: "/impalas-logo.webp" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
