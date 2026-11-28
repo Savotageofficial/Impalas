@@ -106,7 +106,7 @@ export default function Home() {
       <main className="flex-1 min-w-0 p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-1">
           <div>
-            <h1 className="text-white text-xl font-semibold">Steam Library</h1>
+            <h1 className="text-white text-xl font-semibold">Game Library</h1>
             <p className="text-[#8f98a0] text-sm mt-1">
               {filteredGames.length} game{filteredGames.length !== 1 ? "s" : ""} found
             </p>

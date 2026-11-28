@@ -203,12 +203,13 @@ export default function AdminPage() {
     return (
       <main className="min-h-screen bg-[#171a21] flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md bg-[#1b2838] border border-[#263445] rounded-lg p-7 shadow-2xl">
-          <div className="flex items-center gap-3 mb-8">
-            <span className="text-2xl font-bold text-white">Impalas</span>
+          <a href="/" aria-label="Impalas home" className="flex items-center gap-3 mb-8 group">
+            <img src="/impalas-logo.jpg" alt="" width={52} height={52} className="w-[52px] h-[52px] rounded-md object-cover ring-1 ring-[#3d5a78]" />
+            <span className="text-2xl font-black tracking-tight text-white group-hover:text-[#66c0f4] transition-colors">Impalas</span>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0e141b] bg-[#66c0f4] px-2 py-1 rounded">
               Admin
             </span>
-          </div>
+          </a>
           <h1 className="text-2xl font-bold text-white mb-2">Administrator login</h1>
           <p className="text-sm text-[#9aa8b5] mb-7">
             Sign in with your administrator Supabase credentials to manage the game catalogue.
@@ -258,7 +259,7 @@ export default function AdminPage() {
             </button>
           </form>
           <a href="/" className="block text-center text-sm text-[#9aa8b5] hover:text-[#66c0f4] mt-6">
-            ← Back to Steam Library
+            ← Back to Impalas Library
           </a>
         </div>
       </main>
@@ -271,12 +272,9 @@ export default function AdminPage() {
     <div className="min-h-screen bg-[#171a21] text-[#c7d5e0]">
       <header className="flex flex-wrap items-center justify-between gap-4 px-5 md:px-8 py-3 bg-[#0e141b] border-b border-[#263445]">
         <div className="flex flex-wrap items-center gap-6">
-          <a href="/" className="flex items-center gap-2">
-            <span className="text-xl font-bold tracking-wide text-white">Impalas</span>
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0e141b] bg-[#66c0f4] px-2 py-1 rounded">
-              Admin
-            </span>
-          </a>
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0e141b] bg-[#66c0f4] px-2 py-1 rounded">
+            Admin
+          </span>
           <nav aria-label="Admin sections" className="flex items-center gap-2">
             <span className="text-sm font-semibold text-white px-3 py-3 border-b-2 border-[#66c0f4]">
               Game visibility
@@ -305,6 +303,10 @@ export default function AdminPage() {
 
       <div className="flex flex-col lg:flex-row gap-7 px-5 md:px-8 py-7">
         <aside className="w-full lg:w-[260px] shrink-0 bg-[#1b2838] border border-[#263445] rounded-md p-5 h-fit flex flex-col gap-6">
+          <a href="/" aria-label="Impalas home" className="group flex items-center gap-3 pb-5 border-b border-[#263445]">
+            <img src="/impalas-logo.jpg" alt="" width={52} height={52} className="w-[52px] h-[52px] rounded-md object-cover ring-1 ring-[#3d5a78]" />
+            <span className="text-2xl font-black tracking-tight text-white group-hover:text-[#66c0f4] transition-colors">Impalas</span>
+          </a>
           <h2 className="text-xs font-bold uppercase tracking-widest text-[#9aa8b5]">Filters</h2>
           <div>
             <label htmlFor="admin-search" className="block text-sm text-[#c7d5e0] mb-2">Search</label>
