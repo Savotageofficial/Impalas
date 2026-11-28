@@ -395,18 +395,16 @@ export default function AdminPage() {
               {filteredGames.map((game) => (
                 <article
                   key={game.id}
-                  role="link"
-                  tabIndex={0}
-                  aria-label={`Open ${game.title} on Steam`}
-                  onClick={() => window.open(game.steam_url, "_blank", "noopener,noreferrer")}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      window.open(game.steam_url, "_blank", "noopener,noreferrer");
-                    }
-                  }}
-                  className="bg-[#1b2838] border border-[#2a3f5f] rounded-lg overflow-hidden flex flex-col cursor-pointer hover:border-[#66c0f4] transition-colors focus:outline-none focus:ring-2 focus:ring-[#66c0f4]"
+                  className="relative bg-[#1b2838] border border-[#2a3f5f] rounded-lg overflow-hidden flex flex-col cursor-pointer hover:border-[#66c0f4] transition-colors"
                 >
+                  <a
+                    href={game.steam_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${game.title} on Steam`}
+                    className="absolute inset-0 z-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#66c0f4]"
+                  />
+                  <div className="relative z-10 pointer-events-none flex flex-col flex-1">
                   <div className="relative h-32 bg-[#101822]">
                     <img src={game.image} alt={game.title} className="w-full h-full object-cover" />
                     <span className="absolute top-2 left-2 text-xs font-semibold bg-[#0e141b]/90 text-[#9bd8a5] px-2 py-1 rounded">
@@ -426,11 +424,12 @@ export default function AdminPage() {
                           handleDeleteGame(game);
                         }}
                         disabled={deletingId === game.id}
-                        className="text-xs font-semibold text-[#ff8585] hover:text-white border border-[#7a3030] hover:bg-[#7a3030] rounded px-3 py-2 disabled:opacity-50"
+                        className="relative z-20 pointer-events-auto text-xs font-semibold text-[#ff8585] hover:text-white border border-[#7a3030] hover:bg-[#7a3030] rounded px-3 py-2 disabled:opacity-50"
                       >
                         {deletingId === game.id ? "Deleting..." : "Delete"}
                       </button>
                     </div>
+                  </div>
                   </div>
                 </article>
               ))}
