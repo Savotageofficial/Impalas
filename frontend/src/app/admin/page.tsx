@@ -76,6 +76,16 @@ export default function AdminPage() {
     setSessionReady(true);
   }, []);
 
+  const authorizedFetch = useCallback(async (path: string, init: RequestInit = {}) => {
+    if (!session || session.expires_at <= Date.now()) {
+      logout();
+      throw new Error("Your admin session has expired. Please log in again.");
+    }
+    const headers = new Headers(init.headers);
+    headers.set("Authorization", `Bearer ${session.access_token}`);
+    return fetch(`${API_URL}${path}`, { ...init, headers });
+  }, [session, logout]);
+
   const loadGames = useCallback(async () => {
     setIsLoadingGames(true);
     setGamesError("");
@@ -90,7 +100,7 @@ export default function AdminPage() {
     } finally {
       setIsLoadingGames(false);
     }
-  }, []);
+  }, [authorizedFetch]);
 
   useEffect(() => {
     if (session) loadGames();
@@ -129,16 +139,6 @@ export default function AdminPage() {
     } finally {
       setIsLoggingIn(false);
     }
-  };
-
-  const authorizedFetch = async (path: string, init: RequestInit = {}) => {
-    if (!session || session.expires_at <= Date.now()) {
-      logout();
-      throw new Error("Your admin session has expired. Please log in again.");
-    }
-    const headers = new Headers(init.headers);
-    headers.set("Authorization", `Bearer ${session.access_token}`);
-    return fetch(`${API_URL}${path}`, { ...init, headers });
   };
 
   const handleAddGame = async (gameData: {
