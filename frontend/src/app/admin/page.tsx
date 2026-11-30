@@ -169,6 +169,7 @@ export default function AdminPage() {
       });
       if (!response.ok) throw new Error(await responseError(response));
       setGames((current) => current.filter((item) => item.id !== game.id));
+      setSelectedGame((current) => current?.id === game.id ? null : current);
     } catch (error) {
       setGamesError(error instanceof Error ? error.message : "Could not delete this game.");
     } finally {
