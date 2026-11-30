@@ -5,6 +5,7 @@ export interface Game {
   image: string;
   owner: string;
   sizeGB: number;
+  visibility: boolean;
 }
 
 export const games: Game[] = [

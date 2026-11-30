@@ -48,6 +48,8 @@ export default function AdminPage() {
   const [sort, setSort] = useState<SortOption>("az");
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [selectedGame, setSelectedGame] = useState<Game | null>(null);
+  const [visibilityUpdatingId, setVisibilityUpdatingId] = useState<number | null>(null);
 
   const logout = useCallback(() => {
     sessionStorage.removeItem(SESSION_KEY);
@@ -167,10 +169,28 @@ export default function AdminPage() {
       });
       if (!response.ok) throw new Error(await responseError(response));
       setGames((current) => current.filter((item) => item.id !== game.id));
+      setSelectedGame((current) => current?.id === game.id ? null : current);
     } catch (error) {
       setGamesError(error instanceof Error ? error.message : "Could not delete this game.");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleVisibilityChange = async (game: Game) => {
+    const nextVisibility = !game.visibility;
+    setVisibilityUpdatingId(game.id);
+    setGamesError("");
+    try {
+      const response = await authorizedFetch(
+        `/admin/visible/${encodeURIComponent(String(game.id))}?state=${nextVisibility}`,
+        { method: "PATCH" }
+      );
+      if (!response.ok) throw new Error(await responseError(response));
+      window.location.reload();
+    } catch (error) {
+      setGamesError(error instanceof Error ? error.message : "Could not update game visibility.");
+      setVisibilityUpdatingId(null);
     }
   };
 
@@ -376,16 +396,6 @@ export default function AdminPage() {
             <span className="text-sm text-[#9aa8b5]">{filteredGames.length} games found</span>
           </div>
 
-          <div className="bg-[#202c3a] border border-[#3d5a78] rounded-md p-4 flex gap-3">
-            <span className="text-[#66c0f4] text-lg" aria-hidden="true">ⓘ</span>
-            <div>
-              <p className="text-sm font-semibold text-white">Visibility controls are not exposed by the current API</p>
-              <p className="text-xs leading-relaxed text-[#9aa8b5] mt-1">
-                The supplied API schema has no visibility field or update endpoint. Games listed here are treated as public; deleting a game permanently removes it from the catalogue.
-              </p>
-            </div>
-          </div>
-
           {gamesError && (
             <div role="alert" className="text-sm text-[#ff9999] bg-[#2a1a1a] border border-[#7a3030] rounded p-3">
               {gamesError}
@@ -401,50 +411,94 @@ export default function AdminPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
               {filteredGames.map((game) => (
-                <article
+                <button
                   key={game.id}
-                  className="relative bg-[#1b2838] border border-[#2a3f5f] rounded-lg overflow-hidden flex flex-col cursor-pointer hover:border-[#66c0f4] transition-colors"
+                  type="button"
+                  onClick={() => setSelectedGame(game)}
+                  aria-label={`View ${game.title} details and visibility settings`}
+                  className="text-left bg-[#1b2838] border border-[#2a3f5f] rounded-lg overflow-hidden flex flex-col hover:border-[#66c0f4] transition-colors focus:outline-none focus:ring-2 focus:ring-[#66c0f4]"
                 >
-                  <a
-                    href={game.steam_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${game.title} on Steam`}
-                    className="absolute inset-0 z-0 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[#66c0f4]"
-                  />
-                  <div className="relative z-10 pointer-events-none flex flex-col flex-1">
                   <div className="relative h-32 bg-[#101822]">
                     <img src={game.image} alt={game.title} className="w-full h-full object-cover" />
-                    <span className="absolute top-2 left-2 text-xs font-semibold bg-[#0e141b]/90 text-[#9bd8a5] px-2 py-1 rounded">
-                      Public
+                    <span className={`absolute top-2 left-2 text-xs font-semibold bg-[#0e141b]/90 px-2 py-1 rounded ${game.visibility ? "text-[#9bd8a5]" : "text-[#ff9999]"}`}>
+                      {game.visibility ? "Visible" : "Invisible"}
                     </span>
                   </div>
-                  <div className="p-4 flex-1 flex flex-col gap-3">
-                    <div>
-                      <h2 className="text-base font-semibold text-white truncate" title={game.title}>{game.title}</h2>
-                      <p className="text-xs text-[#9aa8b5] mt-1">{game.sizeGB} GB · Owner: {game.owner}</p>
-                    </div>
-                    <div className="mt-auto flex items-center justify-between gap-3">
-                      
-                      <button
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          handleDeleteGame(game);
-                        }}
-                        disabled={deletingId === game.id}
-                        className="relative z-20 pointer-events-auto text-xs font-semibold text-[#ff8585] hover:text-white border border-[#7a3030] hover:bg-[#7a3030] rounded px-3 py-2 disabled:opacity-50"
-                      >
-                        {deletingId === game.id ? "Deleting..." : "Delete"}
-                      </button>
-                    </div>
+                  <div className="p-4 flex-1 flex flex-col gap-2">
+                    <h2 className="text-base font-semibold text-white truncate" title={game.title}>{game.title}</h2>
+                    <p className="text-xs text-[#9aa8b5]">{game.sizeGB} GB · Owner: {game.owner}</p>
+                    <span className="mt-2 text-xs text-[#66c0f4]">Manage game →</span>
                   </div>
-                  </div>
-                </article>
+                </button>
               ))}
             </div>
           )}
         </main>
       </div>
+
+      {selectedGame && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          onClick={() => setSelectedGame(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-game-details-title"
+        >
+          <div
+            className="bg-[#1b2838] border border-[#2a3f5f] rounded-lg w-full max-w-md max-h-[90vh] overflow-y-auto"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-[#2a3f5f]">
+              <h2 id="admin-game-details-title" className="text-white text-lg font-semibold">Game Details</h2>
+              <button type="button" onClick={() => setSelectedGame(null)} className="text-[#8f98a0] hover:text-white text-2xl leading-none p-1" aria-label="Close modal">×</button>
+            </div>
+            <div className="p-4 space-y-4">
+              <img src={selectedGame.image} alt={selectedGame.title} className="w-full h-40 object-cover rounded" />
+              <div>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Title</p>
+                <p className="text-white text-sm">{selectedGame.title}</p>
+              </div>
+              <div>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Owner</p>
+                <p className="text-white text-sm">{selectedGame.owner}</p>
+              </div>
+              <div>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Size</p>
+                <p className="text-white text-sm">{selectedGame.sizeGB} GB</p>
+              </div>
+              <div>
+                <p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Steam URL</p>
+                <a href={selectedGame.steam_url} target="_blank" rel="noopener noreferrer" className="text-[#66c0f4] text-sm break-all hover:underline">{selectedGame.steam_url}</a>
+              </div>
+              <div className="flex items-center justify-between gap-4 border-t border-[#2a3f5f] pt-4">
+                <div>
+                  <p className="text-white text-sm font-semibold">Public visibility</p>
+                  <p className="text-xs text-[#9aa8b5] mt-1">{selectedGame.visibility ? "This game is visible on the public library." : "This game is hidden from the public library."}</p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={selectedGame.visibility}
+                  disabled={visibilityUpdatingId === selectedGame.id}
+                  onClick={() => handleVisibilityChange(selectedGame)}
+                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${selectedGame.visibility ? "bg-[#4caf50]" : "bg-[#586675]"}`}
+                >
+                  <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${selectedGame.visibility ? "translate-x-6" : "translate-x-1"}`} />
+                </button>
+              </div>
+              {visibilityUpdatingId === selectedGame.id && <p className="text-xs text-[#9aa8b5]">Updating visibility...</p>}
+              <button
+                type="button"
+                onClick={() => handleDeleteGame(selectedGame)}
+                disabled={deletingId === selectedGame.id}
+                className="w-full text-xs font-semibold text-[#ff8585] hover:text-white border border-[#7a3030] hover:bg-[#7a3030] rounded px-3 py-2 disabled:opacity-50"
+              >
+                {deletingId === selectedGame.id ? "Deleting..." : "Delete game"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <AddGameModal
         isOpen={showAddModal}
