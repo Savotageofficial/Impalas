@@ -300,15 +300,8 @@ export default function AdminPage() {
             Admin
           </span>
           <nav aria-label="Admin sections" className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-white px-3 py-3 border-b-2 border-[#66c0f4]">
-              Game visibility
-            </span>
-            <span aria-disabled="true" title="Not available in the current API" className="text-sm text-[#586675] px-3 py-3 cursor-not-allowed">
-              Accounts
-            </span>
-            <span aria-disabled="true" title="Not available in the current API" className="text-sm text-[#586675] px-3 py-3 cursor-not-allowed">
-              Activity
-            </span>
+            <a href="/admin" className="text-sm font-semibold text-white px-3 py-3 border-b-2 border-[#66c0f4]">My Games</a>
+            <a href="/admin/catalogue" className="text-sm text-[#9aa8b5] hover:text-white px-3 py-3 transition-colors">Catalogue</a>
           </nav>
         </div>
         <div className="flex items-center gap-3">
@@ -378,7 +371,7 @@ export default function AdminPage() {
         <main className="flex-1 min-w-0 flex flex-col gap-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-white">Game visibility</h1>
+              <h1 className="text-3xl font-bold text-white">My Games</h1>
               <p className="text-sm text-[#9aa8b5] mt-2">
                 Review and manage the games you own.
               </p>
