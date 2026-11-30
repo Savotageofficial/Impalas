@@ -80,7 +80,7 @@ export default function AdminPage() {
     setIsLoadingGames(true);
     setGamesError("");
     try {
-      const response = await fetch(`${API_URL}/games`);
+      const response = await authorizedFetch("/admin/games");
       if (!response.ok) throw new Error(await responseError(response));
       const data = (await response.json()) as Game[];
       setGames(data);
