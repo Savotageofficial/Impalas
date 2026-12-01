@@ -123,7 +123,18 @@ export default function AdminCataloguePage() {
             <a href="/admin/catalogue" className="text-sm font-semibold text-white px-3 py-3 border-b-2 border-[#66c0f4]">Catalogue</a>
           </nav>
         </div>
-        <div className="flex items-center gap-3"><div className="text-right leading-tight"><div className="text-sm font-semibold text-white">{session?.username || session?.email}</div><div className="text-xs text-[#9aa8b5]">Administrator</div></div><button onClick={logout} className="text-sm text-[#9aa8b5] hover:text-white border border-[#3d5a78] rounded px-3 py-2">Sign out</button></div>
+        <div className="flex items-center gap-3">
+          <div className="text-right leading-tight">
+            <div className="text-sm font-semibold text-white">{session?.username || session?.email || "Administrator"}</div>
+            <div className="text-xs text-[#9aa8b5]">{session?.email || ""}</div>
+          </div>
+          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#66c0f4] to-[#2a475e] flex items-center justify-center text-[#0e141b] font-bold border-2 border-[#3d5a78]">
+            {(session?.username || session?.email || "A").charAt(0).toUpperCase()}
+          </div>
+          <button onClick={logout} className="text-sm text-[#9aa8b5] hover:text-white border border-[#3d5a78] rounded px-3 py-2">
+            Sign out
+          </button>
+        </div>
       </header>
 
       <main className="px-5 md:px-8 py-7 flex flex-col gap-5">
