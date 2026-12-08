@@ -37,7 +37,6 @@ export default function AdminCataloguePage() {
   const [visibility, setVisibility] = useState<"all" | "visible" | "hidden">("all");
   const [sort, setSort] = useState<SortOption>("az");
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
-  const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   const logout = useCallback(() => {
     sessionStorage.removeItem(SESSION_KEY);
@@ -94,21 +93,6 @@ export default function AdminCataloguePage() {
       .filter((game) => visibility === "all" || (visibility === "visible" ? game.visibility : !game.visibility))
       .sort((a, b) => sort === "large" ? b.sizeGB - a.sizeGB || a.title.localeCompare(b.title) : sort === "small" ? a.sizeGB - b.sizeGB || a.title.localeCompare(b.title) : a.title.localeCompare(b.title));
   }, [games, search, visibility, sort]);
-
-  const changeVisibility = async (game: Game) => {
-    const next = !game.visibility;
-    setUpdatingId(game.id);
-    setError("");
-    try {
-      const path = "/admin/visible/" + encodeURIComponent(String(game.id)) + "?state=" + String(next);
-      const response = await authorizedFetch(path, { method: "PATCH" });
-      if (!response.ok) throw new Error(await responseError(response));
-      window.location.reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update visibility.");
-      setUpdatingId(null);
-    }
-  };
 
   if (!sessionReady) return <div className="min-h-screen bg-[#171a21] flex items-center justify-center text-[#9aa8b5]">Loading admin session...</div>;
 
@@ -168,10 +152,7 @@ export default function AdminCataloguePage() {
             <div><p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Owner</p><p className="text-white text-sm">{selectedGame.owner}</p></div>
             <div><p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Size</p><p className="text-white text-sm">{selectedGame.sizeGB} GB</p></div>
             <div><p className="text-[#8f98a0] text-xs uppercase tracking-wide mb-1">Steam URL</p><a href={selectedGame.steam_url} target="_blank" rel="noopener noreferrer" className="text-[#66c0f4] text-sm break-all hover:underline">{selectedGame.steam_url}</a></div>
-            <div className="flex items-center justify-between gap-4 border-t border-[#2a3f5f] pt-4"><div><p className="text-white text-sm font-semibold">Public visibility</p><p className="text-xs text-[#9aa8b5] mt-1">{selectedGame.visibility ? "Visible on the public library." : "Hidden from the public library."}</p></div>
-              <button type="button" role="switch" aria-checked={selectedGame.visibility} disabled={updatingId === selectedGame.id} onClick={() => changeVisibility(selectedGame)} className={"relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 " + (selectedGame.visibility ? "bg-[#4caf50]" : "bg-[#586675]")}><span className={"inline-block h-5 w-5 transform rounded-full bg-white transition-transform " + (selectedGame.visibility ? "translate-x-6" : "translate-x-1")} /></button>
-            </div>
-            {updatingId === selectedGame.id && <p className="text-xs text-[#9aa8b5]">Updating visibility...</p>}
+
           </div>
         </div>
       </div>}
